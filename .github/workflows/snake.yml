@@ -1,24 +1,33 @@
-name: Generate snake animation
+name: Refresh profile artwork
 
 on:
-  schedule: # execute every 12 hours
+  schedule:
     - cron: "0 */12 * * *"
+    - cron: "7,17,27,37,47,57 * * * *"
 
   workflow_dispatch:
 
   push:
     branches:
-    - main
+      - main
+
+concurrency:
+  group: profile-artwork
 
 jobs:
   generate:
+    env:
+      MUSIC_ONLY: ${{ github.event.schedule == '7,17,27,37,47,57 * * * *' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:
+      - uses: actions/checkout@v6
+
       - name: generate snake.svg
+        if: env.MUSIC_ONLY != 'true'
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
@@ -28,9 +37,30 @@ jobs:
             dist/snake.svg?palette=github-dark
 
       - name: push snake.svg to the output branch
+        if: env.MUSIC_ONLY != 'true'
         uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
           target_branch: output
           build_dir: dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Refresh ListenBrainz card
+        if: env.MUSIC_ONLY == 'true'
+        run: python3 .github/render-profile.py --music-only
+
+      - name: Refresh all README cards
+        if: env.MUSIC_ONLY != 'true'
+        run: python3 .github/render-profile.py --snake dist/github-snake-dark.svg
+
+      - name: Publish changed cards
+        if: github.ref_name == github.event.repository.default_branch
+        run: |
+          git add -- assets/waterside*.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Refresh profile cards"
+          git push origin "HEAD:$GITHUB_REF_NAME"

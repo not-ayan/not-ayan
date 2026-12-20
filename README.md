@@ -1,47 +1,15 @@
-<div align="center">
-
-# ayan
-
-<sub>designer & developer &bull; assam</sub>
-
-<br/><br/>
-
-<a href="https://skillicons.dev">
+<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=ts,js,react,python,android,html,css&theme=dark" />
-    <img src="https://skillicons.dev/icons?i=ts,js,react,python,android,html,css&theme=light" alt="Tech Stack" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/blossom-drift-still.webp" />
+    <img src="./assets/blossom-drift.webp" width="868" alt="White petals drift across a blue flowering canopy drawn in ASCII." />
   </picture>
-</a>
+</p>
 
-<br/><br/>
-
-<a href="https://github.com/not-ayan">
+<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=not-ayan&show_icons=true&include_all_commits=true&count_private=true&theme=nord&hide_border=true" />
-    <img src="https://github-readme-stats.vercel.app/api?username=not-ayan&show_icons=true&include_all_commits=true&count_private=true&theme=default&hide_border=true" height="150" alt="GitHub Stats" />
+    <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="./assets/waterside-compact-still.svg" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/waterside-still.svg" />
+    <source media="(max-width: 700px)" srcset="./assets/waterside-compact.svg" />
+    <img src="./assets/waterside.svg" width="868" loading="lazy" alt="Ayan Biswas, designer and developer in Assam. A profile card, contribution snake, top languages, GitHub activity, and recent ListenBrainz listens sit over blue ASCII water." />
   </picture>
-</a>
-<a href="https://github.com/not-ayan">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs?username=not-ayan&layout=compact&langs_count=6&theme=nord&hide_border=true" />
-    <img src="https://github-readme-stats.vercel.app/api/top-langs?username=not-ayan&layout=compact&langs_count=6&theme=default&hide_border=true" height="150" alt="Top Languages" />
-  </picture>
-</a>
-
-<br/><br/>
-
-<a href="https://www.last.fm/user/Not_ayan">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://lastfm-recently-played.jeffreyca.workers.dev/svg?user=Not_ayan&theme=nord&count=2" />
-    <img src="https://lastfm-recently-played.jeffreyca.workers.dev/svg?user=Not_ayan&theme=light&count=2" alt="Recent Scrobbles" />
-  </picture>
-</a>
-
-<br/><br/>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/not-ayan/not-ayan/output/github-snake-dark.svg" />
-  <img src="https://raw.githubusercontent.com/not-ayan/not-ayan/output/github-snake.svg" alt="Snake Animation" width="100%" />
-</picture>
-
-</div>
+</p>
