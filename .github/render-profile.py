@@ -49,7 +49,13 @@ def text_nodes(svg, test_id):
 def stats_panel(user):
     source = widget("https://github-readme-stats.vercel.app/api", username=user,
                     include_all_commits="true", count_private="true")
-    return [(label, text_nodes(source, key)[0]) for key, label in STATS]
+    rows = []
+    for key, label in STATS:
+        values = text_nodes(source, key)
+        if not values:
+            raise ValueError(f"Missing GitHub metric: {key}")
+        rows.append((label, values[0]))
+    return rows
 
 
 def languages_panel(user):
@@ -61,8 +67,8 @@ def languages_panel(user):
         if not re.fullmatch(r"(?:100|\d{1,2})(?:\.\d+)?%", percent):
             raise ValueError("Invalid language percentage")
         rows.append((name, percent))
-    if not rows:
-        raise ValueError("Language data missing")
+    if not rows or len(rows) > 6 or not any(float(percent[:-1]) for _, percent in rows):
+        raise ValueError("Missing or invalid language breakdown")
     return rows
 
 
@@ -338,25 +344,48 @@ def save_scene(target, scene):
     staged.replace(target)
 
 
-def waterside(stats, languages, tracks, artwork, snake, user, backdrop, font, compact, still):
+def fetch_github_card(fetch, user, heading):
+    try:
+        return fetch(user)
+    except (OSError, ValueError, ET.ParseError) as error:
+        print(f"Warning: {heading} refresh failed ({error}). Using the published card.")
+        return None
+
+
+def published_card(scene, user, heading):
+    tag = f"{{{SVG}}}text"
+    if not any(node.text == f"@{user}" for node in scene.iter(tag)):
+        raise ValueError(f"Published artwork does not belong to @{user}")
+    for group in scene.findall(f"{{{SVG}}}g"):
+        if any(node.text == heading and node.get("class") == "heading" for node in group.findall(tag)):
+            return ET.tostring(group, encoding="unicode").strip()
+    raise ValueError(f"Published artwork has no {heading} card")
+
+
+def waterside(stats, languages, tracks, artwork, snake, user, backdrop, font, compact, still, target):
     if compact:
         width, height = 464, 1072
-        panels = (
-            profile_card(16, 16, 432, user),
-            snake_card(16, 208, 432, 152, snake, still),
-            language_card(16, 372, 432, languages),
-            stat_card(16, 604, 432, stats),
-            music_panel(tracks, artwork, compact),
-        )
+        profile_layout = (16, 16, 432)
+        snake_layout = (16, 208, 432, 152)
+        language_layout = (16, 372, 432)
+        stats_layout = (16, 604, 432)
     else:
         width, height = 1200, 700
-        panels = (
-            profile_card(32, 32, 412, user),
-            snake_card(32, 228, 780, 204, snake, still),
-            language_card(32, 448, 412, languages),
-            stat_card(460, 448, 352, stats),
-            music_panel(tracks, artwork, compact),
-        )
+        profile_layout = (32, 32, 412)
+        snake_layout = (32, 228, 780, 204)
+        language_layout = (32, 448, 412)
+        stats_layout = (460, 448, 352)
+
+    previous = ET.parse(target).getroot() if stats is None or languages is None else None
+    panels = (
+        profile_card(*profile_layout, user),
+        snake_card(*snake_layout, snake, still),
+        language_card(*language_layout, languages) if languages is not None
+        else published_card(previous, user, "Top languages"),
+        stat_card(*stats_layout, stats) if stats is not None
+        else published_card(previous, user, "GitHub activity"),
+        music_panel(tracks, artwork, compact),
+    )
 
     return f"""<svg xmlns="{SVG}" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title">
   <title id="title">Ayan Biswas’s profile, GitHub activity, top languages and recent listens over ASCII water.</title>
@@ -385,24 +414,26 @@ def main():
         refresh_music(args.output, tracks)
         return
 
-    stats = stats_panel(args.github)
-    languages = languages_panel(args.github)
+    stats = fetch_github_card(stats_panel, args.github, "GitHub activity")
+    languages = fetch_github_card(languages_panel, args.github, "Top languages")
     artwork = track_artwork(*tracks[0])
     font_dir = args.art / "fonts"
     font_data = b64encode((font_dir / "AspektaVF.woff2").read_bytes()).decode("ascii")
     font = (font_dir / "font.css").read_text(encoding="utf-8").replace(
         "AspektaVF.woff2", f"data:font/woff2;base64,{font_data}")
     args.output.mkdir(parents=True, exist_ok=True)
+    scenes = {}
     for still in (False, True):
         motion_suffix = "-still" if still else ""
         water = args.art / f"petal-water{motion_suffix}.webp"
         backdrop = "data:image/webp;base64," + b64encode(water.read_bytes()).decode("ascii")
         for compact in (False, True):
             size_suffix = "-compact" if compact else ""
-            scene = waterside(stats, languages, tracks, artwork, args.snake, args.github,
-                              backdrop, font, compact, still)
             target = args.output / f"waterside{size_suffix}{motion_suffix}.svg"
-            save_scene(target, scene)
+            scenes[target] = waterside(stats, languages, tracks, artwork, args.snake, args.github,
+                                       backdrop, font, compact, still, target)
+    for target, scene in scenes.items():
+        save_scene(target, scene)
 
 
 if __name__ == "__main__":
